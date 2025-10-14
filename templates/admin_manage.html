@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Management Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <style>
+        /* Local style block for this page's specific layout and flash messages */
+        .welcome-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 15px;
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            border-left: 5px solid var(--accent-color-secondary);
+        }
+        .welcome-header h1 {
+            margin: 0;
+            flex-grow: 1;
+        }
+        .logout-link {
+            flex-shrink: 0;
+            background-color: var(--danger-color);
+            color: white;
+        }
+        .logout-link:hover {
+            background-color: #c9344f;
+        }
+
+        /* Form Grid for Social Handles */
+        .form-grid-two {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* Two columns */
+            gap: 20px;
+            padding: 15px 0;
+        }
+        
+        /* Flash Messages Styling */
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+        .alert {
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            font-weight: 600;
+            border: 1px solid transparent;
+        }
+        .alert-success {
+            background-color: rgba(76, 175, 80, 0.2); /* Green tint */
+            color: var(--success-color);
+            border-color: var(--success-color);
+        }
+        .alert-error, .alert-danger {
+            background-color: rgba(233, 69, 96, 0.2); /* Red tint */
+            color: var(--danger-color);
+            border-color: var(--danger-color);
+        }
+        
+        /* Image Preview Style */
+        .preview-img {
+            max-width: 150px;
+            max-height: 150px;
+            border-radius: 6px;
+            border: 2px solid var(--accent-color-secondary);
+            object-fit: cover;
+        }
+        
+        /* Ensure table action buttons look good */
+        .action-links {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        
+        <div class="welcome-header">
+            <h1><i class="fas fa-user-shield"></i> Welcome, Chief Admin!</h1>
+            <a href="{{ url_for('admin_logout') }}" class="logout-link button-link">
+              <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+        <p class="secondary-text" style="margin-top: -20px; margin-bottom: 30px; padding-left: 15px;">Manage False Accusation Records (CREATE, READ, EDIT, DELETE)</p>
+
+        <div class="flash-messages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category if category != 'error' else 'danger' }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+        
+        <div class="record-submission-form card-box" style="margin-bottom: 40px;">
+            <h2><i class="fas fa-plus-square"></i> Submit New Record</h2>
+            <form method="POST" action="{{ url_for('admin_manage') }}" enctype="multipart/form-data">
+                
+                <div class="form-group">
+                    <label for="accuser_picture">Accuser Picture (Optional: JPG/PNG/GIF)</label>
+                    <input type="file" id="accuser_picture" name="accuser_picture" accept="image/*">
+                    <div id="accuser-picture-preview-container" style="margin-top: 10px; display: none;">
+                        <img id="accuser-picture-preview" src="#" alt="Picture Preview" class="preview-img">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="accuser_name">Accuser Name (Full Name or Identifier - Required)</label>
+                    <input type="text" id="accuser_name" name="accuser_name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description_text">Case Description (Summary of the false allegation and findings - Required)</label>
+                    <textarea id="description_text" name="description_text" rows="8" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="evidence_files">Evidence Files (Multiple files supported - documents, videos, audio)</label>
+                    <input type="file" id="evidence_files" name="evidence_files" multiple>
+                </div>
+
+                <details class="social-contact-details" style="margin-bottom: 20px; border-top: 1px dashed var(--border-color); padding-top: 20px;">
+                    <summary style="font-weight: 700; color: var(--accent-color-secondary); cursor: pointer; padding: 5px; margin-bottom: 10px;">
+                        <i class="fas fa-link"></i> Optional Contact / Social Media Handles
+                    </summary>
+                    <div class="social-handles-container form-grid-two card-box" style="padding: 20px; background-color: #1a1a3a;">
+                        
+                        <div class="form-group">
+                            <label for="mobile_number"><i class="fas fa-phone"></i> Mobile Phone Number (e.g., +234...)</label>
+                            <input type="text" id="mobile_number" name="mobile_number" placeholder="Include country code (+XXX)">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="x_handle"><i class="fab fa-twitter"></i> X (Twitter) Handle</label>
+                            <input type="text" id="x_handle" name="x_handle" placeholder="@XHandle">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="facebook_handle"><i class="fab fa-facebook-f"></i> Facebook Handle/Link</label>
+                            <input type="text" id="facebook_handle" name="facebook_handle" placeholder="Profile Link or name">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="instagram_handle"><i class="fab fa-instagram"></i> Instagram Handle</label>
+                            <input type="text" id="instagram_handle" name="instagram_handle" placeholder="@InstaHandle">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="tiktok_handle"><i class="fab fa-tiktok"></i> TikTok Handle</label>
+                            <input type="text" id="tiktok_handle" name="tiktok_handle" placeholder="@TikTokHandle">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="snapchat_handle"><i class="fab fa-snapchat"></i> Snapchat Handle</label>
+                            <input type="text" id="snapchat_handle" name="snapchat_handle" placeholder="Snapchat Username">
+                        </div>
+                    </div>
+                </details>
+
+                <button type="submit" class="primary-button submit-button full-width">
+                    <i class="fas fa-save"></i> Submit New Record
+                </button>
+            </form>
+        </div>
+
+        <div class="records-section card-box">
+            <h2><i class="fas fa-list-ul"></i> Existing Records ({{ records | length }})</h2>
+            <div class="records-container" style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Accuser Name</th>
+                            <th>Description Summary</th>
+                            <th>Date Added</th>
+                            <th style="min-width: 280px;">Actions</th> </tr>
+                    </thead>
+                    <tbody>
+                        {% if records %}
+                            {% for record in records %}
+                            <tr>
+                                <td data-label="ID">{{ record.id }}</td>
+                                <td data-label="Accuser Name">{{ record.accuser_name }}</td>
+                                <td data-label="Description">{{ record.description_text[:100] }}{% if record.description_text | length > 100 %}...{% endif %}</td>
+                                <td data-label="Date Added">{{ record.created_at.strftime('%Y-%m-%d') }}</td>
+                                <td data-label="Actions" class="action-links">
+                                    <a href="{{ url_for('record_detail', record_id=record.id) }}" class="button-link secondary-link" target="_blank" title="View Public Page">
+                                        <i class="fas fa-eye"></i> View
+                                    </a>
+                                    <a href="{{ url_for('admin_edit', record_id=record.id) }}" class="button-link primary-button" title="Edit Record">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    <form action="{{ url_for('admin_delete', record_id=record.id) }}" method="POST" style="display: inline-block;" 
+                                          onsubmit="return confirm('Are you sure you want to permanently delete the record for {{ record.accuser_name }}? This action cannot be undone.')">
+                                        <button type="submit" class="button-link danger-button" title="Delete Record">
+                                            <i class="fas fa-trash-alt"></i> Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: var(--text-color-secondary);">No records found. Submit a new one above!</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('accuser_picture').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            const previewContainer = document.getElementById('accuser-picture-preview-container');
+            const previewImage = document.getElementById('accuser-picture-preview');
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    previewContainer.style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            } else {
+                previewContainer.style.display = 'none';
+                previewImage.src = '#';
+            }
+        });
+    </script>
+</body>
+</html>

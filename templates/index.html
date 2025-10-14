@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>False Accusation Register - Public View</title>
+    
+    <!-- This links to the updated admin_style.css which now contains public styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_style.css') }}">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+</head>
+<body class="public-view">
+    <div class="main-container">
+        
+        <div class="disclaimer-top">
+            !!! WARNING: SENSITIVE CONTENT !!! This register contains information regarding false accusations. View with discretion.
+        </div>
+
+        <div class="hero-section">
+            
+            <!-- 1. The Main Text Content -->
+            <div class="hero-text">
+                <h2 class="title-primary">The Public Register</h2>
+                <p>
+                    Transparency in action. View filed records below.
+                </p>
+                <!-- Admin Login Button -->
+                <a href="{{ url_for('admin_login') }}" class="button-link primary-button" style="margin-top: 20px;">
+                    <i class="fas fa-user-lock"></i> Admin Login
+                </a>
+            </div>
+
+            <!-- 2. The Animation Bar (Fixed Layout and Animation) -->
+            <div class="hero-animation-bar">
+                <!-- Left Text -->
+                <span class="animation-text-side text-negative">RAPE</span>
+                
+                <!-- Running Figure Track -->
+                <div class="running-track">
+                    <!-- Figure is animated to run across this track -->
+                    <img src="{{ url_for('static', filename='images/running_figure.png') }}" 
+                         onerror="this.onerror=null; this.src='https://placehold.co/80x80/27293d/e94560?text=🏃';" 
+                         alt="Running Figure" 
+                         class="running-figure">
+                </div>
+                
+                <!-- Right Text -->
+                <span class="animation-text-side text-positive">SAY NO TO RAPE!</span>
+            </div>
+            
+            <!-- 3. Separate Text Below the Animation Box -->
+            <p class="false-accusation-text">
+                <i class="fas fa-exclamation-triangle"></i> Say No to False Rape Accusations <i class="fas fa-exclamation-triangle"></i>
+            </p>
+            
+        </div>
+        
+        <!-- Marquee content (kept for functionality, but hidden/unstyled unless you provide CSS) -->
+        <div class="running-text-marquee" style="display: none;"> 
+            <div class="marquee-content">
+                {{ running_text_content }}
+            </div>
+        </div>
+
+        <h2 class="records-title">Filed Records</h2>
+        
+        {% if records %}
+            <div class="records-grid">
+                {% for record in records %}
+                    <div class="record-card">
+                        <img 
+                            src="{{ url_for('static', filename='uploads/' + record.accuser_picture_filename if record.accuser_picture_filename else 'images/placeholder_accuser.png') }}"
+                            onerror="this.onerror=null; this.src='{{ url_for('static', filename='images/placeholder_accuser.png') }}';" 
+                            alt="{{ record.accuser_name }} Photo" 
+                            class="img-accuser-thumbnail"
+                        >
+                        <div class="record-info">
+                            <h3>Record ID: {{ record.id }}</h3>
+                            <p class="accuser-name">Accuser: {{ record.accuser_name }}</p>
+                            <p class="summary-text">{{ record.description_text[:100] if record.description_text else 'No summary available.' }}...</p>
+                            <p class="date-text">Filed: {{ record.created_at.strftime('%Y-%m-%d') }}</p>
+                            <a href="{{ url_for('record_detail', record_id=record.id) }}" class="button-link secondary-button" style="padding: 8px 15px; font-size: 0.9em; margin-top: 10px;">View Details &rarr;</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="no-records-message">No public records have been verified yet.</p>
+        {% endif %}
+
+    </div>
+    
+    <footer>
+        <div class="social-links">
+            <a href="https://www.facebook.com/" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+            <a href="https://x.com/" target="_blank" title="X (Twitter)"><i class="fab fa-twitter"></i></a>
+            <a href="https://www.instagram.com/" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="https://www.youtube.com/" target="_blank" title="YouTube"><i class="fab fa-youtube"></i></a>
+        </div>
+        <p class="footer-disclaimer">
+            Disclaimer: This register is maintained by an independent body and contains records that have been verified through a formal investigation process regarding false accusations. Inclusion here does not replace legal judgment. We strive for accuracy and transparency.
+        </p>
+        <p>&copy; {{ datetime.datetime.now().year }} False Accusation Register. All Rights Reserved. 
+            <span style="font-size: 0.7em; margin-left: 15px; color: var(--text-color-secondary);">Developed by EMMYDEV#</span>
+        </p>
+    </footer>
+
+</body>
+</html>

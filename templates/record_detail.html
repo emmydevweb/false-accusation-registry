@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Details: {{ record.accuser_name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        /* Specific styling for the detail page, complementing admin_style.css */
+        .detail-card {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            margin-top: 30px;
+            box-shadow: 0 4px 15px var(--shadow-color);
+        }
+        .accuser-details-header {
+            display: flex;
+            align-items: center;
+            border-bottom: 2px solid var(--accent-color-primary);
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+        .accuser-photo-container {
+            width: 150px;
+            height: 150px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            overflow: hidden;
+            margin-right: 30px;
+            border: 5px solid var(--accent-color-secondary);
+        }
+        .accuser-photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            cursor: pointer;
+        }
+        .accuser-info h1 {
+            color: var(--text-color-primary);
+            margin: 0;
+            font-size: 2em;
+        }
+        .accuser-info p {
+            color: var(--text-color-secondary);
+            font-style: italic;
+        }
+        .social-media-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px 30px; /* Vertical and horizontal gap */
+            align-items: flex-start;
+            padding: 10px 0;
+            margin-bottom: 20px;
+        }
+        .social-media-links a, .social-media-links span {
+            display: inline-flex;
+            align-items: center;
+            color: var(--text-color-primary);
+            font-size: 1.1em;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        .social-media-links a:hover {
+            color: var(--accent-color-primary);
+        }
+        .social-media-links i {
+            margin-right: 8px;
+            font-size: 1.3em;
+            color: var(--accent-color-secondary);
+        }
+        .section-title {
+            color: var(--accent-color-primary);
+            border-left: 5px solid var(--accent-color-secondary);
+            padding-left: 10px;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        /* Evidence Gallery Styling */
+        .evidence-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .evidence-item {
+            position: relative;
+            background-color: var(--background-color);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+        .evidence-item:hover {
+            transform: translateY(-5px);
+        }
+        .evidence-item img,
+        .evidence-item video {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+        .file-icon {
+            text-align: center;
+            padding: 50px 10px;
+            font-size: 4em;
+            color: var(--accent-color-secondary);
+            height: 200px; /* Match media height */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .file-icon small {
+            font-size: 0.3em;
+            color: var(--text-color-secondary);
+            margin-top: 5px;
+        }
+        .evidence-caption {
+            padding: 10px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            font-size: 0.9em;
+            word-break: break-all;
+        }
+        
+        /* Full View Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            padding-top: 50px;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.95);
+        }
+        .modal-content {
+            margin: auto;
+            display: block;
+            width: 90%;
+            max-width: 1200px;
+            max-height: 90vh;
+            object-fit: contain;
+        }
+        #modalContentContainer {
+            text-align: center;
+        }
+        .modal-content-pdf {
+            width: 90vw !important;
+            height: 90vh !important;
+            border: none;
+        }
+        .modal-caption {
+            margin: auto;
+            display: block;
+            width: 80%;
+            max-width: 700px;
+            text-align: center;
+            color: #ccc;
+            padding: 10px 0;
+            min-height: 50px;
+        }
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 35px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .modal-close:hover,
+        .modal-close:focus {
+            color: #bbb;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container public-view">
+        <p><a href="{{ url_for('index') }}" class="back-link button-link primary-link">&larr; Back to Public Register</a></p>
+
+        <div class="detail-card">
+            
+            <div class="accuser-details-header">
+                <div class="accuser-photo-container">
+                    {% if record.accuser_picture_filename %}
+                        <img id="accuserMainImage" 
+                             src="{{ url_for('static', filename='uploads/' + record.accuser_picture_filename) }}" 
+                             onerror="this.src='{{ url_for('static', filename='images/placeholder_accuser.png') }}'" 
+                             alt="Accuser Photo" 
+                             class="accuser-photo clickable-media">
+                    {% else %}
+                        <div class="accuser-photo file-icon" style="font-size: 3em;"><i class="fas fa-user-slash"></i></div>
+                    {% endif %}
+                </div>
+                <div class="accuser-info">
+                    <h1>{{ record.accuser_name }}</h1>
+                    <p>Record ID: #{{ record.id }} | Filed: {{ record.created_at.strftime('%Y-%m-%d') }}</p>
+                </div>
+            </div>
+
+            <h2 class="section-title"><i class="fas fa-users"></i> Social Media & Contact Information</h2>
+            <div class="social-media-links">
+                
+                {% if record.mobile_number %}
+                    <span title="Mobile Number: {{ record.mobile_number }}"><i class="fas fa-phone"></i> {{ record.mobile_number }}</span>
+                {% endif %}
+                
+                {% if record.x_handle %}
+                    {% set clean_x_handle = record.x_handle.lstrip('@') %}
+                    <a href="https://x.com/{{ clean_x_handle }}" target="_blank" title="X (Twitter) Handle: @{{ clean_x_handle }}"><i class="fab fa-x-twitter"></i> @{{ clean_x_handle }}</a>
+                {% endif %}
+                
+                {% if record.facebook_handle %}
+                    {% set facebook_url = record.facebook_handle if record.facebook_handle.startswith('http') else 'https://facebook.com/' + record.facebook_handle %}
+                    <a href="{{ facebook_url }}" target="_blank" title="Facebook Link" class="social-handle"><i class="fab fa-facebook-f"></i> Facebook</a>
+                {% endif %}
+                
+                {% if record.instagram_handle %}
+                    {% set clean_instagram_handle = record.instagram_handle.lstrip('@') %}
+                    <a href="https://instagram.com/{{ clean_instagram_handle }}" target="_blank" title="Instagram Handle: @{{ clean_instagram_handle }}"><i class="fab fa-instagram"></i> @{{ clean_instagram_handle }}</a>
+                {% endif %}
+                
+                {% if record.tiktok_handle %}
+                    {% set clean_tiktok_handle = record.tiktok_handle.lstrip('@') %}
+                    <a href="https://tiktok.com/@{{ clean_tiktok_handle }}" target="_blank" title="TikTok Handle: @{{ clean_tiktok_handle }}"><i class="fab fa-tiktok"></i> @{{ clean_tiktok_handle }}</a>
+                {% endif %}
+                
+                {% if record.snapchat_handle %}
+                    <span title="Snapchat Handle: {{ record.snapchat_handle }}"><i class="fab fa-snapchat-ghost"></i> {{ record.snapchat_handle }}</span>
+                {% endif %}
+
+                {% if not record.mobile_number and not record.x_handle and not record.facebook_handle and not record.instagram_handle and not record.tiktok_handle and not record.snapchat_handle %}
+                    <p class="secondary-text">No social media or contact handles were provided for this record.</p>
+                {% endif %}
+            </div>
+
+            <h2 class="section-title"><i class="fas fa-gavel"></i> False Accusation Case Description</h2>
+            <p>{{ record.description_text | replace('\n', '<br>') | safe }}</p>
+
+            <h2 class="section-title"><i class="fas fa-folder-open"></i> Supporting Evidence ({{ record.get_evidence_files() | length }})</h2>
+            {% if record.get_evidence_files() %}
+                <div class="evidence-gallery">
+                    {% for filename in record.get_evidence_files() %}
+                        {% set file_url = url_for('static', filename='uploads/' + filename) %}
+                        {% set extension = filename.split('.')[-1] | lower %}
+                        
+                        <div class="evidence-item">
+                            <a href="#" class="clickable-media-link" data-url="{{ file_url }}" data-type="{{ extension }}" data-filename="{{ filename }}">
+                                {% if extension in ['jpg', 'jpeg', 'png', 'gif'] %}
+                                    <img src="{{ file_url }}" alt="Evidence Image" class="clickable-media">
+                                {% elif extension in ['mp4', 'mov', 'avi', 'webm'] %}
+                                    <div class="file-icon"><i class="fas fa-video"></i><small>Click to Play</small></div>
+                                {% elif extension in ['mp3', 'wav', 'ogg'] %}
+                                    <div class="file-icon"><i class="fas fa-file-audio"></i><small>Audio File</small></div>
+                                {% elif extension == 'pdf' %}
+                                    <div class="file-icon"><i class="fas fa-file-pdf"></i><small>PDF Document</small></div>
+                                {% else %}
+                                    <div class="file-icon"><i class="fas fa-file"></i><small>Other File</small></div>
+                                {% endif %}
+                                <div class="evidence-caption">{{ filename }}</div>
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="secondary-text">No supporting evidence files were uploaded for this record.</p>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <div id="fullScreenModal" class="modal">
+        <span class="modal-close">&times;</span>
+        <div id="modalContentContainer">
+            </div>
+        <div id="modalCaption" class="modal-caption"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const modal = document.getElementById("fullScreenModal");
+            const modalContentContainer = document.getElementById("modalContentContainer");
+            const modalCaption = document.getElementById("modalCaption");
+            const closeBtn = document.getElementsByClassName("modal-close")[0];
+            
+            // Function to open the modal
+            function openModal(url, type, filename) {
+                modalContentContainer.innerHTML = ''; // Clear previous content
+                modalCaption.textContent = ''; // Clear previous caption
+
+                let mediaElement;
+                
+                // Handle different media types
+                if (['jpg', 'jpeg', 'png', 'gif'].includes(type)) {
+                    mediaElement = document.createElement('img');
+                    mediaElement.src = url;
+                    mediaElement.className = 'modal-content';
+                } else if (['mp4', 'mov', 'avi', 'webm'].includes(type)) {
+                    mediaElement = document.createElement('video');
+                    mediaElement.src = url;
+                    mediaElement.className = 'modal-content';
+                    mediaElement.controls = true;
+                    mediaElement.autoplay = false; // Prevent unwanted autoplay
+                } else if (['mp3', 'wav', 'ogg'].includes(type)) {
+                    mediaElement = document.createElement('audio');
+                    mediaElement.src = url;
+                    mediaElement.controls = true;
+                    mediaElement.autoplay = true;
+                    mediaElement.style.maxWidth = '80%';
+                    mediaElement.style.marginTop = '200px'; // Center audio controls
+                } else if (type === 'pdf') {
+                    // Embed PDF in an iframe for viewing
+                    mediaElement = document.createElement('iframe');
+                    mediaElement.src = url;
+                    mediaElement.className = 'modal-content-pdf';
+                } else {
+                    // For unsupported files, provide a link and generic display
+                    modalCaption.innerHTML = `<p style="color: white; margin-top: 100px;">File Type: ${type.toUpperCase()}. Click below to download/view externally.</p><a href="${url}" target="_blank" class="button-link primary-button" style="display: block; width: 200px; margin: 20px auto;">Download ${filename}</a>`;
+                    modal.style.display = "block";
+                    return;
+                }
+                
+                modalContentContainer.appendChild(mediaElement);
+                modalCaption.textContent = filename;
+                modal.style.display = "block";
+            }
+
+            // Event listener for all clickable media links (pictures and evidence)
+            document.querySelectorAll('.clickable-media-link, .accuser-photo').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault(); 
+                    
+                    let url, type, filename;
+
+                    if (this.tagName === 'A') {
+                        // Evidence item (A tag wrapped around the media)
+                        url = this.dataset.url;
+                        type = this.dataset.type;
+                        filename = this.dataset.filename;
+                    } else if (this.id === 'accuserMainImage') {
+                        // Accuser image (direct IMG tag)
+                        url = this.src;
+                        // Extract type from src (simple heuristic)
+                        type = url.split('.').pop().split('?')[0]; 
+                        filename = 'Accuser Profile Picture';
+                    }
+                    
+                    if (url && type) {
+                        openModal(url, type, filename);
+                    }
+                });
+            });
+
+            // Close the modal when the 'X' is clicked
+            closeBtn.onclick = function() {
+                modal.style.display = "none";
+                const video = modalContentContainer.querySelector('video');
+                const audio = modalContentContainer.querySelector('audio');
+
+                // Stop media playback when closing
+                if (video) video.pause(); 
+                if (audio) audio.pause();
+            }
+
+            // Close the modal when clicking outside of the content
+            window.onclick = function(event) {
+                if (event.target == modal) {
+                    modal.style.display = "none";
+                    const video = modalContentContainer.querySelector('video');
+                    const audio = modalContentContainer.querySelector('audio');
+                    if (video) video.pause();
+                    if (audio) audio.pause();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
