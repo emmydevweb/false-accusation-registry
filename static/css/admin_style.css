@@ -6,18 +6,23 @@
 :root {
     --primary-color: #e94560; /* Vibrant Red/Pink for accents and primary buttons */
     --secondary-color: #57a6ff; /* Cyan/Blue for links and secondary highlights */
-    --background-dark: #1e1e2d; /* Main dark background */
-    --card-bg: #27293d; /* Lighter background for cards and forms */
+    --background-dark: #1e1e2d; /* Main dark background (for admin pages) */
+    --card-bg: #27293d; /* Lighter background for cards and forms (for admin pages) */
     --text-color-primary: #f4f4f4; /* Light text on dark background */
     --text-color-secondary: #a0a0a0; /* Subdued text/labels */
     --border-color: #3f425c; /* Subtle border for separation */
     --shadow-color: rgba(0, 0, 0, 0.7); /* Deep shadow for depth */
     --success-color: #38bfae;
-    --danger-color: #e94560; 
+    --danger-color: #e94560;
     --font-stack: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    /* Public View Specific Variables */
-    --public-bg: #111418; /* Even darker background for the public page */
-    --public-card-bg: #1c2025;
+
+    /* PUBLIC VIEW CHANGES (Points 1 & 3) */
+    --public-bg: #ffffff; /* White background for public page */
+    --public-card-bg: #f8f9fa; /* Very light gray card background (Brighter than f5f5f5) */
+    --public-text-dark: #1e1e2d; /* Dark text for public page */
+    --public-border-light: #e0e0e0; /* Light border for public page */
+    /* UPDATED: Custom variable for public page glow - more prominent */
+    --public-glow-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); 
 }
 
 * {
@@ -28,18 +33,23 @@
 
 body {
     font-family: var(--font-stack);
-    background-color: var(--background-dark);
+    background-color: var(--background-dark); /* Default: Admin (dark) */
     color: var(--text-color-primary);
     line-height: 1.6;
     min-height: 100vh;
-    display: flex; /* Use flex to center login/admin page content */
+    display: flex;
     flex-direction: column;
 }
 
-/* Public view body override */
+/* Public view body override - Uses light colors */
 .public-view {
     background-color: var(--public-bg);
+    color: var(--public-text-dark); /* Change primary text to dark */
 }
+.public-view .text-color-primary-override {
+    color: var(--public-text-dark) !important;
+}
+
 
 /*
     -----------------------------------------------------
@@ -61,6 +71,10 @@ body {
     -----------------------------------------------------
 */
 
+.form-group {
+    margin-bottom: 20px;
+}
+
 .form-group label {
     display: block;
     margin-bottom: 8px;
@@ -68,10 +82,14 @@ body {
     font-weight: 500;
     color: var(--text-color-secondary);
 }
+/* Ensure inputs on public view remain readable */
+.public-view .form-group label {
+    color: var(--public-text-dark);
+}
 
-input[type="text"], 
-input[type="password"], 
-input[type="email"], 
+input[type="text"],
+input[type="password"],
+input[type="email"],
 textarea {
     width: 100%;
     padding: 12px 15px;
@@ -84,9 +102,19 @@ textarea {
     transition: all 0.3s ease;
 }
 
-input[type="text"]:focus, 
-input[type="password"]:focus, 
-input[type="email"]:focus, 
+/* Inputs on the public view (if present, like contact forms) */
+.public-view input[type="text"],
+.public-view input[type="password"],
+.public-view input[type="email"],
+.public-view textarea {
+    border: 1px solid var(--public-border-light);
+    background-color: var(--public-card-bg);
+    color: var(--public-text-dark);
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="email"]:focus,
 textarea:focus {
     border-color: var(--secondary-color);
     outline: none;
@@ -97,6 +125,27 @@ input::placeholder, textarea::placeholder {
     color: #6c757d;
 }
 
+/* NEW: Admin Login - Password Show/Hide Icon Positioning */
+.password-input-wrapper {
+    position: relative;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: var(--text-color-secondary);
+    transition: color 0.2s;
+    font-size: 1.1em;
+}
+
+.toggle-password:hover {
+    color: var(--primary-color);
+}
+
+
 /*
     -----------------------------------------------------
     Buttons and Links
@@ -105,18 +154,19 @@ input::placeholder, textarea::placeholder {
 
 .submit-button, .button-link {
     cursor: pointer;
-    padding: 12px 25px;
+    padding: 15px 35px; 
     border: none;
-    border-radius: 8px;
-    font-size: 1em;
+    border-radius: 10px;
+    font-size: 1.1em;
     font-weight: 700;
     transition: all 0.3s ease;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 1px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    text-decoration: none; /* For button-link */
+    text-decoration: none;
+    min-width: 150px;
 }
 
 .primary-button {
@@ -126,7 +176,7 @@ input::placeholder, textarea::placeholder {
 }
 
 .primary-button:hover {
-    background-color: #d13a53; /* Slightly darker primary */
+    background-color: #d13a53;
     box-shadow: 0 6px 20px rgba(233, 69, 96, 0.6);
     transform: translateY(-1px);
 }
@@ -138,10 +188,30 @@ input::placeholder, textarea::placeholder {
     box-shadow: 0 4px 10px rgba(87, 166, 255, 0.2);
 }
 
+/* Secondary Button on Public Page */
+.public-view .secondary-button {
+    background-color: var(--public-card-bg); /* Use light background */
+    color: var(--secondary-color);
+    border: 2px solid var(--secondary-color);
+}
+.public-view .secondary-button:hover {
+    background-color: var(--secondary-color);
+    color: var(--public-bg); /* Text becomes white */
+    transform: translateY(-1px);
+}
+
+
 .secondary-button:hover {
     background-color: var(--secondary-color);
     color: var(--card-bg);
     transform: translateY(-1px);
+}
+
+/* Adjust smaller button links used for View/Edit/Delete actions */
+.action-links .button-link {
+    padding: 8px 15px; 
+    font-size: 0.9em;
+    min-width: unset;
 }
 
 /*
@@ -150,12 +220,13 @@ input::placeholder, textarea::placeholder {
     -----------------------------------------------------
 */
 .flash-messages {
-    position: fixed; /* Fixed position so it stays visible */
+    position: fixed;
     top: 20px;
     width: 100%;
     display: flex;
     justify-content: center;
-    z-index: 1000; /* Ensure it is on top of everything */
+    z-index: 1000;
+    pointer-events: none;
 }
 .alert {
     padding: 15px 25px;
@@ -165,20 +236,24 @@ input::placeholder, textarea::placeholder {
     text-align: center;
     max-width: 90%;
     animation: fadeInDown 0.5s ease-out;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    opacity: 1;
+    transition: opacity 0.5s ease-out;
+    pointer-events: auto;
 }
 .alert-success {
-    background-color: rgba(56, 191, 174, 0.15);
-    color: var(--success-color); 
+    background-color: #e6fffb;
+    color: var(--success-color);
     border: 1px solid var(--success-color);
 }
 .alert-danger {
-    background-color: rgba(233, 69, 96, 0.15); 
-    color: var(--danger-color); 
+    background-color: #fff0f5;
+    color: var(--danger-color);
     border: 1px solid var(--danger-color);
 }
 .alert-info {
-    background-color: rgba(87, 166, 255, 0.15);
-    color: var(--secondary-color); 
+    background-color: #e6f7ff;
+    color: var(--secondary-color);
     border: 1px solid var(--secondary-color);
 }
 
@@ -186,27 +261,55 @@ input::placeholder, textarea::placeholder {
     0% { opacity: 0; transform: translateY(-20px); }
     100% { opacity: 1; transform: translateY(0); }
 }
+.alert-fade-out {
+    opacity: 0 !important;
+}
+
 
 /*
     -----------------------------------------------------
-    PUBLIC VIEW - INDEX.HTML STYLES (New Section)
+    FIXED: Styled Public Warning Banner (NO BORDER)
+    -----------------------------------------------------
+*/
+.top-warning-banner {
+    background-color: #ffeef2;
+    color: var(--primary-color);
+    padding: 1.2rem 2rem;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.1rem;
+    /* FIX: Removed the border */
+    border: none; 
+    border-radius: 12px;
+    margin: 40px auto 30px auto;
+    max-width: 900px;
+    box-shadow: 0 6px 15px rgba(233, 69, 96, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+.top-warning-banner i {
+    color: var(--primary-color);
+    font-size: 1.8rem;
+}
+.top-warning-banner span {
+    max-width: 90%;
+}
+
+
+/*
+    -----------------------------------------------------
+    PUBLIC VIEW - INDEX.HTML STYLES (REFINED WITH GLOW)
     -----------------------------------------------------
 */
 .hero-section {
-    background-color: var(--card-bg); /* Dark background for the hero area */
+    background-color: var(--public-bg);
     padding: 40px 20px 60px 20px;
     text-align: center;
     border-bottom: 5px solid var(--primary-color);
     margin-bottom: 20px;
-}
-
-.disclaimer-top {
-    background-color: var(--danger-color);
-    color: var(--text-color-primary);
-    padding: 10px;
-    font-weight: 700;
-    text-align: center;
-    font-size: 0.9em;
 }
 
 .hero-text {
@@ -216,9 +319,9 @@ input::placeholder, textarea::placeholder {
 
 .main-heading {
     font-size: 3em;
-    color: var(--text-color-primary);
+    color: var(--public-text-dark);
     margin-bottom: 15px;
-    text-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+    text-shadow: none;
 }
 
 .title-primary {
@@ -228,7 +331,7 @@ input::placeholder, textarea::placeholder {
 }
 
 .hero-text p {
-    color: var(--text-color-secondary);
+    color: var(--public-text-dark);
     font-size: 1.1em;
 }
 
@@ -240,17 +343,28 @@ input::placeholder, textarea::placeholder {
     padding-bottom: 20px;
 }
 
-/* --- Animation Bar Layout --- */
+/* --- Animation Bar Layout (FIXED) --- */
 .hero-animation-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    max-width: 1000px;
+    width: 100%;
     margin: 0 auto;
-    border-bottom: 2px dashed var(--border-color);
-    padding-bottom: 10px;
+    /* FIX: Erase the line showing under it */
+    border-bottom: none; 
+    padding-bottom: 0;
     position: relative;
-    height: 100px; /* Define height for animation context */
+    height: 100px;
+}
+
+/* NEW: Style for the animation container (applied to the surrounding div in index.html) */
+.animation-container-wrapper {
+    background-color: var(--public-bg); /* Kept white as requested */
+    padding: 20px;
+    border-radius: 12px;
+    margin: 0 auto 40px auto;
+    max-width: 1000px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); /* Subtle shadow on the white box */
 }
 
 .animation-text-side {
@@ -258,17 +372,41 @@ input::placeholder, textarea::placeholder {
     font-weight: 800;
     text-transform: uppercase;
     padding: 0 10px;
-    z-index: 2; /* Keep text above the running figure */
+    z-index: 2;
 }
 
+/* NEW: Styling for the "RAPE" text to cross it out */
 .text-negative {
-    color: var(--primary-color); /* Red for "Rape" */
-    text-shadow: 1px 1px 5px rgba(233, 69, 96, 0.5);
+    color: var(--primary-color);
+    text-shadow: none;
+    position: relative; /* Needed for pseudo-elements */
+    display: inline-block; /* Allow pseudo-elements to position correctly */
 }
+
+/* Strikethrough for "RAPE" */
+.text-negative.strike::before, .text-negative.strike::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 4px; /* Thickness of the strike line */
+    background-color: var(--primary-color); /* Color of the strike line */
+    left: 0;
+    transform-origin: center center;
+    top: 50%; /* Center vertically */
+}
+
+.text-negative.strike::before {
+    transform: translateY(-50%) rotate(-20deg); /* First line */
+}
+
+.text-negative.strike::after {
+    transform: translateY(-50%) rotate(20deg); /* Second line */
+}
+
 
 .text-positive {
-    color: var(--success-color); /* Green for "Say No" */
-    text-shadow: 1px 1px 5px rgba(56, 191, 174, 0.5);
+    color: var(--success-color);
+    text-shadow: none;
 }
 
 .running-track {
@@ -282,21 +420,20 @@ input::placeholder, textarea::placeholder {
 
 .running-figure {
     position: absolute;
-    height: 80px; /* Size of the image */
+    height: 80px;
     top: 50%;
     transform: translateY(-50%);
-    /* Animation definition */
-    animation: run-across 10s linear infinite; 
+    animation: run-across 3s linear infinite;
     will-change: transform;
 }
 
 @keyframes run-across {
-    /* Runs from completely off the left, to completely off the right */
-    0% { left: -100px; } /* Start 100px off screen */
-    100% { left: calc(100% + 100px); } /* End 100px off screen past the right edge of the bar */
+    0% { left: 50%; }
+    100% { left: calc(100% - 40px); }
 }
 
-/* --- Records Grid --- */
+
+/* --- Records Grid (APPLYING GLOWY STYLING) --- */
 .records-title {
     text-align: center;
     color: var(--secondary-color);
@@ -317,18 +454,33 @@ input::placeholder, textarea::placeholder {
     background-color: var(--public-card-bg);
     padding: 25px;
     border-radius: 12px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+    /* UPDATED: GLOWY SHADOW (from public-glow-shadow variable) */
+    box-shadow: var(--public-glow-shadow); 
     border-left: 5px solid var(--secondary-color);
     display: flex;
     align-items: center;
-    transition: transform 0.3s ease;
+    transition: transform 0.3s ease, box-shadow 0.3s ease; /* Ensure box-shadow transitions */
 }
 
 .record-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.8);
+    transform: translateY(-8px); /* More pronounced lift */
+    /* UPDATED: GLOWY HOVER EFFECT (even stronger shadow) */
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
     border-left-color: var(--primary-color);
 }
+
+/* --- Data Section (APPLYING GLOWY STYLING TO MAIN CONTAINER) --- */
+.public-view .data-section,
+.public-view .public-list-container {
+    background-color: var(--public-card-bg);
+    padding: 30px;
+    border-radius: 12px;
+    margin-top: 30px;
+    /* UPDATED: GLOWY SHADOW (from public-glow-shadow variable) */
+    box-shadow: var(--public-glow-shadow); 
+    transition: all 0.3s ease;
+}
+
 
 .img-accuser-thumbnail {
     width: 80px;
@@ -336,18 +488,18 @@ input::placeholder, textarea::placeholder {
     border-radius: 50%;
     object-fit: cover;
     margin-right: 20px;
-    border: 3px solid var(--border-color);
+    border: 3px solid var(--public-border-light);
     flex-shrink: 0;
 }
 
 .record-info h3 {
     font-size: 1.2em;
-    color: var(--text-color-primary);
+    color: var(--public-text-dark);
     margin-bottom: 5px;
 }
 .record-info p {
     font-size: 0.9em;
-    color: var(--text-color-secondary);
+    color: var(--public-text-dark);
     margin: 3px 0;
 }
 .no-records-message {
@@ -362,14 +514,13 @@ input::placeholder, textarea::placeholder {
     Footer and Social Links
     -----------------------------------------------------
 */
-
 footer {
     margin-top: 50px;
     padding: 30px 20px;
-    background-color: var(--card-bg);
-    border-top: 1px solid var(--border-color);
+    background-color: var(--public-card-bg);
+    border-top: 1px solid var(--public-border-light);
     text-align: center;
-    color: var(--text-color-secondary);
+    color: var(--public-text-dark);
 }
 
 .social-links {
@@ -378,7 +529,7 @@ footer {
 
 .social-links a {
     display: inline-block;
-    color: var(--text-color-primary);
+    color: var(--public-text-dark);
     font-size: 1.5em;
     margin: 0 10px;
     transition: color 0.3s ease;
@@ -394,12 +545,13 @@ footer {
     margin: 0 auto 10px auto;
     font-size: 0.85em;
     line-height: 1.4;
+    color: var(--public-text-dark);
 }
 
 
 /*
     -----------------------------------------------------
-    ADMIN PAGE LAYOUT (Anticipated styles for admin_manage.html)
+    ADMIN PAGE LAYOUT (PRESERVED ORIGINAL STYLES)
     -----------------------------------------------------
 */
 .admin-header {
@@ -436,50 +588,17 @@ footer {
     padding-bottom: 10px;
 }
 
-/* Responsive adjustments */
-@media (max-width: 768px) {
-    .records-grid {
-        grid-template-columns: 1fr;
-    }
-    .hero-animation-bar {
-        /* On small screens, stack the text but keep the running track */
-        flex-direction: column;
-        height: auto;
-        gap: 15px;
-        padding: 10px 0;
-    }
-    .animation-text-side {
-        font-size: 1.8em;
-    }
-    /* Re-enable the animation logic if needed, but keeping it simpler for mobile */
-    .running-figure {
-        /* Animation is still active, but the layout is simpler */
-        height: 50px; 
-    }
-    .login-card, .data-section {
-        padding: 20px;
-    }
-    .admin-header {
-        flex-direction: column;
-        gap: 10px;
-    }
-    .admin-header h1 {
-        font-size: 1.3em;
-    }
-    .submit-button {
-        padding: 10px 15px;
-    }
-}
+
 /*
     -----------------------------------------------------
-    ADMIN DATA TABLE STYLES
+    ADMIN DATA TABLE STYLES (PRESERVED ORIGINAL STYLES)
     -----------------------------------------------------
 */
 .data-table {
     width: 100%;
     border-collapse: collapse;
     margin-top: 20px;
-    background-color: var(--card-bg); /* Use card background for table */
+    background-color: var(--card-bg);
     border-radius: 8px;
     overflow: hidden;
 }
@@ -507,53 +626,241 @@ footer {
 }
 
 .data-table tbody tr:hover {
-    background-color: #2e3048; /* Slightly lighter hover */
+    background-color: #2e3048;
 }
 
 .data-table tbody tr:last-child td {
     border-bottom: none;
 }
 
-/* Mobile Responsiveness for Tables */
-@media screen and (max-width: 768px) {
-    .data-table thead {
-        display: none; /* Hide header on small screens */
+/*
+    -----------------------------------------------------
+    NEW: Record Detail Page Styles (For record_detail.html)
+    -----------------------------------------------------
+*/
+.img-accuser-large {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 25px;
+    border: 4px solid var(--secondary-color);
+}
+
+.record-detail-card {
+    /* Use Admin card styles */
+    background-color: var(--card-bg);
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+}
+
+.record-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.header-info {
+    flex-grow: 1;
+}
+
+.detail-section {
+    margin-bottom: 30px;
+    padding: 15px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: var(--background-dark);
+}
+
+.detail-section h3 {
+    font-size: 1.2em;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.detail-list {
+    list-style: none;
+    padding-left: 0;
+}
+
+.detail-list li, .evidence-list li {
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border-color);
+    color: var(--text-color-primary);
+    display: flex;
+    align-items: center;
+}
+
+.detail-list li i, .evidence-list li i {
+    margin-right: 10px;
+    color: var(--primary-color);
+}
+
+.evidence-list {
+    list-style: none;
+    padding-left: 0;
+}
+
+.evidence-item {
+    justify-content: space-between;
+}
+
+.summary-box {
+    padding: 15px;
+    border-radius: 6px;
+    background-color: var(--card-bg);
+}
+
+
+/*
+    -----------------------------------------------------
+    Responsive adjustments
+    -----------------------------------------------------
+*/
+@media (max-width: 768px) {
+    /* General Mobile Layout */
+    .records-grid {
+        grid-template-columns: 1fr;
+    }
+    .main-heading {
+        font-size: 2.2em;
+    }
+    .hero-text p {
+        font-size: 1em;
     }
 
-    .data-table, .data-table tbody, .data-table tr, .data-table td {
-        display: block;
+    /* Animation Bar Mobile Fix */
+    .hero-animation-bar {
+        flex-direction: column;
+        height: auto;
+        gap: 15px;
+        padding: 10px 0;
+        min-height: 120px;
+    }
+    .animation-text-side {
+        font-size: 1.5em;
+    }
+    .running-track {
+        position: static;
+        height: 40px;
         width: 100%;
+        margin-top: 10px;
+        border-bottom: 2px dashed var(--public-border-light);
     }
-    
-    .data-table tr {
-        margin-bottom: 15px;
-        border: 1px solid var(--border-color);
-        border-radius: 8px;
+    .running-figure {
+        position: absolute;
+        height: 40px;
+        top: 50%;
+        transform: translateY(-50%);
+        animation: run-across 3s linear infinite;
+    }
+    .top-warning-banner {
+        padding: 1rem;
+        margin: 20px auto;
+        font-size: 1em;
+    }
+    .top-warning-banner i {
+        font-size: 1.5rem;
     }
 
-    .data-table td {
-        text-align: right;
-        padding-left: 50%;
-        position: relative;
+    /* Admin Mobile Adjustments */
+    .login-card, .data-section {
+        padding: 20px;
     }
-    
-    .data-table td::before {
-        /* Create a pseudo-element to display the column name */
-        content: attr(data-label);
-        position: absolute;
-        left: 0;
-        width: 45%;
-        padding-left: 15px;
-        font-weight: bold;
-        text-align: left;
-        color: var(--secondary-color);
+    .admin-header {
+        flex-direction: column;
+        gap: 10px;
     }
-    
+    .admin-header h1 {
+        font-size: 1.3em;
+    }
     .action-links {
-        justify-content: flex-end; /* Align buttons to the right */
+        justify-content: flex-end;
         margin-top: 10px;
     }
     .action-links .button-link {
         font-size: 0.8em;
+    }
+
+    /* Table Mobile Fixes */
+    .data-table, .data-table tbody, .data-table tr, .data-table td {
+        display: block;
+        width: 100%;
+    }
+    .data-table td::before {
+        width: 40%;
+    }
+    
+    /* Detail Page Mobile */
+    .record-header {
+        flex-direction: column;
+        text-align: center;
+    }
+    .img-accuser-large {
+        margin-right: 0;
+        margin-bottom: 15px;
+    }
+}
+
+/*
+    -----------------------------------------------------
+    CRITICAL FIX: Public Dark/Light Mode Support
+    -----------------------------------------------------
+    Ensures public page respects system preferences while preserving the
+    white background for the animation container.
+*/
+@media (prefers-color-scheme: dark) {
+    .public-view {
+        /* General body background and primary text switch to dark mode variables */
+        background-color: var(--background-dark) !important;
+        color: var(--text-color-primary) !important;
+    }
+    
+    /* Force main headings and standard text to use the light text color */
+    .public-view .main-heading,
+    .public-view p,
+    .public-view span,
+    .public-view .footer-disclaimer,
+    .public-view .social-links a {
+        color: var(--text-color-primary) !important;
+    }
+
+    /* Darken Cards and Containers */
+    .public-view .record-card,
+    .public-view .public-list-container,
+    .public-view footer {
+        background-color: var(--card-bg) !important;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.7) !important;
+    }
+    
+    /* EXCEPTION FIX: Force the animation bar wrapper to REMAIN WHITE (or a light color) */
+    .public-view .animation-container-wrapper {
+        background-color: var(--public-bg) !important; /* Forces it back to white */
+        box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1) !important;
+    }
+    /* FIX: Force text inside the animation bar (like "SAY NO TO RAPE!") to be readable dark text on the white background */
+    .public-view .animation-container-wrapper .text-positive,
+    .public-view .animation-container-wrapper .text-negative {
+        color: var(--public-text-dark) !important;
+    }
+    .public-view .animation-container-wrapper .text-negative.strike::before, 
+    .public-view .animation-container-wrapper .text-negative.strike::after {
+        background-color: var(--primary-color) !important; /* Keep the strike line red */
+    }
+
+
+    /* Adjust primary and secondary colors back to dark mode versions */
+    .public-view .title-primary,
+    .public-view .records-title,
+    .public-view .secondary-link,
+    .public-view .record-card .record-info h3 {
+        color: var(--secondary-color) !important;
+    }
+    .public-view .top-warning-banner {
+        background-color: #2e3048; 
+        color: #ffc0cb; 
+        box-shadow: 0 6px 15px rgba(233, 69, 96, 0.4);
     }
 }

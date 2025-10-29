@@ -36,57 +36,34 @@
             font-size: 1.8em;
         }
 
-        .form-group {
-            margin-bottom: 25px;
-            position: relative; /* Crucial for absolute positioning of the icon */
-            text-align: left;
-        }
-        
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
-            color: var(--text-color-secondary);
-        }
-
-        .form-group input {
-            padding-right: 40px; /* Make space for the icon */
-        }
-        
-        .password-toggle {
-            position: absolute;
-            right: 15px;
-            /* Calculate top position to center the icon vertically within the input field */
-            /* Assuming input padding is 10px and input height is around 40px, and icon size is 1.1em (approx 18px) */
-            top: calc(50% + 5px); 
-            transform: translateY(-50%);
-            cursor: pointer;
-            color: var(--secondary-color); /* Blue/Cyan color */
-            transition: color 0.2s;
-            font-size: 1.1em;
-        }
-
-        .password-toggle:hover {
-            color: var(--primary-color); /* Accent color on hover */
-        }
+        /* REMOVED: Conflicting positioning CSS for .form-group and .password-toggle */
+        /* The necessary positioning is now handled by .password-input-wrapper and .toggle-password in admin_style.css */
 
         /* Flash message styling based on admin_style structure */
         .flash-messages {
-            position: absolute;
+            position: fixed; /* Changed to fixed for better visibility over content */
             top: 20px;
+            left: 0;
+            right: 0;
             width: 100%;
             display: flex;
             justify-content: center;
             z-index: 100;
+            pointer-events: none; /* Allows clicks to go through if messages aren't there */
         }
-        .alert {
+        .flash-messages .alert {
+            /* Use a max-width so alerts don't span the entire screen */
+            max-width: 450px; 
+            width: 90%;
             padding: 15px;
             margin: 5px 0;
             border-radius: 8px;
             text-align: center;
             font-weight: 600;
-            width: fit-content;
+            pointer-events: auto; /* Re-enable pointer events on the alert itself */
         }
         .alert-error, .alert-danger {
+            /* These styles are now largely handled by admin_style.css, but local definition remains as backup */
             background-color: rgba(233, 69, 96, 0.2); /* Red tint */
             color: var(--danger-color); 
             border: 1px solid var(--danger-color);
@@ -119,8 +96,12 @@
                 
                 <div class="form-group">
                     <label for="password">Password:</label>
-                    <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="Enter your password">
-                    <i class="fas fa-eye password-toggle" id="togglePassword" aria-label="Show password"></i>
+                    <div class="password-input-wrapper"> 
+                        <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="Enter your password">
+                        <span class="toggle-password" id="togglePassword" aria-label="Show password">
+                            <i class="fas fa-eye"></i>
+                        </span>
+                    </div>
                 </div>
                 
                 <button type="submit" class="submit-button primary-button full-width" style="margin-top: 20px;">
@@ -135,16 +116,34 @@
     </div>
 
     <script>
-        const togglePassword = document.querySelector('#togglePassword');
-        const password = document.querySelector('#password');
+        document.addEventListener('DOMContentLoaded', function() {
+            const togglePassword = document.querySelector('#togglePassword');
+            const password = document.querySelector('#password');
 
-        togglePassword.addEventListener('click', function (e) {
-            // toggle the type attribute between 'password' and 'text'
-            const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
-            password.setAttribute('type', type);
-            
-            // toggle the icon class (fa-eye-slash is the 'closed' eye icon)
-            this.classList.toggle('fa-eye-slash');
+            if (togglePassword && password) {
+                togglePassword.addEventListener('click', function (e) {
+                    // toggle the type attribute between 'password' and 'text'
+                    const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+                    password.setAttribute('type', type);
+                    
+                    // toggle the icon class (fa-eye-slash is the 'closed' eye icon)
+                    this.querySelector('i').classList.toggle('fa-eye');
+                    this.querySelector('i').classList.toggle('fa-eye-slash');
+                });
+            }
+
+            // JavaScript for Flash Message Timeout
+            const alerts = document.querySelectorAll('.flash-messages .alert');
+            alerts.forEach(alert => {
+                // Set a timeout to start the fade-out after 5 seconds (5000ms)
+                setTimeout(() => {
+                    alert.classList.add('alert-fade-out');
+                    // Remove the element completely after the transition ends (0.5s fade in CSS)
+                    setTimeout(() => {
+                        alert.remove();
+                    }, 500); 
+                }, 5000); 
+            });
         });
     </script>
 </body>

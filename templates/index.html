@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>False Accusation Register - Public View</title>
     
-    <!-- This links to the updated admin_style.css which now contains public styles -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_style.css') }}">
     
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
@@ -14,50 +13,70 @@
 <body class="public-view">
     <div class="main-container">
         
-        <div class="disclaimer-top">
-            !!! WARNING: SENSITIVE CONTENT !!! This register contains information regarding false accusations. View with discretion.
+        <div class="top-warning-banner">
+            <i class="fas fa-exclamation-triangle"></i> 
+            <span class="warning-text">
+                !!! WARNING: SENSITIVE CONTENT !!! This register contains information regarding false accusations. View with discretion.
+            </span>
         </div>
 
         <div class="hero-section">
             
-            <!-- 1. The Main Text Content -->
             <div class="hero-text">
+                <h1 class="main-heading text-color-primary-override">PUBLIC REGISTRY</h1>
                 <h2 class="title-primary">The Public Register</h2>
                 <p>
                     Transparency in action. View filed records below.
                 </p>
-                <!-- Admin Login Button -->
-                <a href="{{ url_for('admin_login') }}" class="button-link primary-button" style="margin-top: 20px;">
+                
+                <div class="public-list-container" style="margin-top: 30px;">
+                    <div class="disclaimer-title" style="display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--public-text-dark); font-weight: bold; font-size: 1.1em; border-bottom: 2px solid var(--public-border-light); padding-bottom: 10px;">
+                        <i class="fas fa-circle-exclamation" style="color: var(--secondary-color);"></i>
+                        DISCLAIMER
+                        <i class="fas fa-circle-exclamation" style="color: var(--secondary-color);"></i>
+                    </div>
+                    <p style="padding-top: 15px; color: var(--public-text-dark); line-height: 1.5;">
+                        This register contains records of individuals proven, through formal investigation, to have made false accusations. This public register serves to inform the public and does not replace legal judgment or due process. Always exercise discretion and verify information through official legal channels.
+                    </p>
+                </div>
+
+                <a href="{{ url_for('admin_login') }}" class="button-link primary-button" style="margin-top: 30px;">
                     <i class="fas fa-user-lock"></i> Admin Login
                 </a>
             </div>
 
-            <!-- 2. The Animation Bar (Fixed Layout and Animation) -->
-            <div class="hero-animation-bar">
-                <!-- Left Text -->
-                <span class="animation-text-side text-negative">RAPE</span>
-                
-                <!-- Running Figure Track -->
-                <div class="running-track">
-                    <!-- Figure is animated to run across this track -->
-                    <img src="{{ url_for('static', filename='images/running_figure.png') }}" 
-                         onerror="this.onerror=null; this.src='https://placehold.co/80x80/27293d/e94560?text=🏃';" 
-                         alt="Running Figure" 
-                         class="running-figure">
+            <div class="animation-container-wrapper">
+                <div class="hero-animation-bar">
+                    
+                    <span class="animation-text-side text-negative strike">RAPE</span>
+                    
+                    <div class="running-track">
+                        <img src="{{ url_for('static', filename='images/running_figure.png') }}" 
+                            onerror="this.onerror=null; this.src='https://placehold.co/80x80/ffffff/1e1e2d?text=🏃';" 
+                            alt="Running Figure" 
+                            class="running-figure">
+                    </div>
+                    
+                    <span class="animation-text-side text-positive">SAY NO TO RAPE!</span>
                 </div>
-                
-                <!-- Right Text -->
-                <span class="animation-text-side text-positive">SAY NO TO RAPE!</span>
             </div>
             
-            <!-- 3. Separate Text Below the Animation Box -->
             <p class="false-accusation-text">
                 <i class="fas fa-exclamation-triangle"></i> Say No to False Rape Accusations <i class="fas fa-exclamation-triangle"></i>
             </p>
             
         </div>
         
-        <!-- Marquee content (kept for functionality, but hidden/unstyled unless you provide CSS) -->
+        <div class="flash-messages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+        
         <div class="running-text-marquee" style="display: none;"> 
             <div class="marquee-content">
                 {{ running_text_content }}
@@ -69,7 +88,11 @@
         {% if records %}
             <div class="records-grid">
                 {% for record in records %}
-                    <div class="record-card">
+                    <div class="record-card" style="position: relative;">
+                        <div class="record-number" style="position: absolute; top: 10px; right: 15px; font-size: 1.5em; font-weight: 700; color: var(--primary-color);">
+                            #{{ loop.index }}
+                        </div>
+
                         <img 
                             src="{{ url_for('static', filename='uploads/' + record.accuser_picture_filename if record.accuser_picture_filename else 'images/placeholder_accuser.png') }}"
                             onerror="this.onerror=null; this.src='{{ url_for('static', filename='images/placeholder_accuser.png') }}';" 
@@ -77,7 +100,7 @@
                             class="img-accuser-thumbnail"
                         >
                         <div class="record-info">
-                            <h3>Record ID: {{ record.id }}</h3>
+                            <h3>Record #{{ loop.index }}</h3>
                             <p class="accuser-name">Accuser: {{ record.accuser_name }}</p>
                             <p class="summary-text">{{ record.description_text[:100] if record.description_text else 'No summary available.' }}...</p>
                             <p class="date-text">Filed: {{ record.created_at.strftime('%Y-%m-%d') }}</p>
@@ -103,9 +126,25 @@
             Disclaimer: This register is maintained by an independent body and contains records that have been verified through a formal investigation process regarding false accusations. Inclusion here does not replace legal judgment. We strive for accuracy and transparency.
         </p>
         <p>&copy; {{ datetime.datetime.now().year }} False Accusation Register. All Rights Reserved. 
-            <span style="font-size: 0.7em; margin-left: 15px; color: var(--text-color-secondary);">Developed by EMMYDEV#</span>
+            <span style="font-size: 0.7em; margin-left: 15px; color: var(--public-text-dark);">Developed by EMMYDEV#</span>
         </p>
     </footer>
 
+    <script>
+        // JavaScript for Flash Message Timeout (Point 8)
+        document.addEventListener('DOMContentLoaded', function() {
+            const alerts = document.querySelectorAll('.flash-messages .alert');
+            alerts.forEach(alert => {
+                // Set a timeout to start the fade-out after 5 seconds (5000ms)
+                setTimeout(() => {
+                    alert.classList.add('alert-fade-out');
+                    // Remove the element completely after the transition ends (0.5s fade in CSS)
+                    setTimeout(() => {
+                        alert.remove();
+                    }, 500); 
+                }, 5000); 
+            });
+        });
+    </script>
 </body>
 </html>

@@ -4,10 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Details: {{ record.accuser_name }}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_style.css') }}"> 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <style>
         /* Specific styling for the detail page, complementing admin_style.css */
+        :root {
+            /* Define fallbacks if admin_style.css is not present, usually these are defined there */
+            --primary-color: #3b82f6; /* Blue */
+            --secondary-color: #ef4444; /* Red */
+            --card-bg: #ffffff;
+            --text-color-primary: #1f2937;
+            --text-color-secondary: #6b7280;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --background-dark: #f3f4f6;
+        }
         .detail-card {
             background-color: var(--card-bg);
             padding: 30px;
@@ -18,7 +28,8 @@
         .accuser-details-header {
             display: flex;
             align-items: center;
-            border-bottom: 2px solid var(--accent-color-primary);
+            /* Use variables from admin_style.css */
+            border-bottom: 2px solid var(--primary-color);
             padding-bottom: 20px;
             margin-bottom: 20px;
         }
@@ -29,7 +40,8 @@
             border-radius: 50%;
             overflow: hidden;
             margin-right: 30px;
-            border: 5px solid var(--accent-color-secondary);
+            /* Use variables from admin_style.css */
+            border: 5px solid var(--secondary-color);
         }
         .accuser-photo {
             width: 100%;
@@ -63,22 +75,56 @@
             transition: color 0.3s;
         }
         .social-media-links a:hover {
-            color: var(--accent-color-primary);
+            color: var(--primary-color);
         }
         .social-media-links i {
             margin-right: 8px;
             font-size: 1.3em;
-            color: var(--accent-color-secondary);
+            color: var(--secondary-color);
         }
         .section-title {
-            color: var(--accent-color-primary);
-            border-left: 5px solid var(--accent-color-secondary);
+            color: var(--primary-color);
+            border-left: 5px solid var(--secondary-color);
             padding-left: 10px;
             margin-top: 30px;
             margin-bottom: 15px;
             font-size: 1.5em;
         }
         
+        .accusation-summary {
+            background-color: var(--background-dark);
+            padding: 20px;
+            border-radius: 8px;
+            line-height: 1.6;
+            color: var(--text-color-primary);
+            white-space: pre-wrap; /* Keeps formatting from textarea input */
+            margin-bottom: 20px;
+        }
+
+        .case-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .case-info-item {
+            padding: 15px;
+            background-color: var(--background-dark);
+            border-radius: 8px;
+            border-left: 3px solid var(--primary-color);
+        }
+        .case-info-item strong {
+            display: block;
+            color: var(--text-color-secondary);
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        .case-info-item p {
+            font-size: 1.1em;
+            color: var(--text-color-primary);
+            margin: 0;
+        }
+
         /* Evidence Gallery Styling */
         .evidence-gallery {
             display: grid;
@@ -88,46 +134,68 @@
         }
         .evidence-item {
             position: relative;
-            background-color: var(--background-color);
+            background-color: var(--background-dark);
             border-radius: 8px;
             overflow: hidden;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
-            transition: transform 0.3s;
+            box-shadow: 0 2px 5px var(--shadow-color);
+            transition: transform 0.3s, box-shadow 0.3s;
             cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
         }
         .evidence-item:hover {
             transform: translateY(-5px);
+            box-shadow: 0 8px 20px var(--shadow-color);
+        }
+        .media-preview-container {
+            height: 200px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
         }
         .evidence-item img,
         .evidence-item video {
             width: 100%;
-            height: 200px;
+            height: 100%;
             object-fit: cover;
             display: block;
         }
         .file-icon {
             text-align: center;
-            padding: 50px 10px;
+            padding: 10px; /* Reduced padding for better fit */
             font-size: 4em;
-            color: var(--accent-color-secondary);
-            height: 200px; /* Match media height */
+            color: var(--secondary-color);
+            height: 100%;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
+            background-color: #e5e7eb; /* Light background for document icons */
         }
         .file-icon small {
             font-size: 0.3em;
             color: var(--text-color-secondary);
             margin-top: 5px;
+            word-break: break-all;
+            display: block;
+            max-width: 90%;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
         }
         .evidence-caption {
             padding: 10px;
             text-align: center;
-            background: rgba(0, 0, 0, 0.6);
+            background: var(--primary-color);
             color: white;
             font-size: 0.9em;
-            word-break: break-all;
+            word-break: break-word;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         
         /* Full View Modal */
@@ -153,6 +221,10 @@
         }
         #modalContentContainer {
             text-align: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: calc(100% - 100px); /* Account for padding and caption */
         }
         .modal-content-pdf {
             width: 90vw !important;
@@ -184,9 +256,36 @@
             color: #bbb;
             text-decoration: none;
         }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .accuser-details-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            .accuser-photo-container {
+                margin: 0 0 20px 0;
+            }
+            .accuser-info {
+                text-align: center;
+            }
+            .social-media-links {
+                justify-content: center;
+            }
+        }
     </style>
 </head>
 <body>
+    <div class="flash-messages">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'error' else 'danger' }}" role="alert">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
     <div class="main-container public-view">
         <p><a href="{{ url_for('index') }}" class="back-link button-link primary-link">&larr; Back to Public Register</a></p>
 
@@ -199,7 +298,9 @@
                              src="{{ url_for('static', filename='uploads/' + record.accuser_picture_filename) }}" 
                              onerror="this.src='{{ url_for('static', filename='images/placeholder_accuser.png') }}'" 
                              alt="Accuser Photo" 
-                             class="accuser-photo clickable-media">
+                             class="accuser-photo clickable-media" 
+                             data-filename="{{ record.accuser_picture_filename }}" 
+                             data-caption="Accuser Profile Photo">
                     {% else %}
                         <div class="accuser-photo file-icon" style="font-size: 3em;"><i class="fas fa-user-slash"></i></div>
                     {% endif %}
@@ -213,13 +314,20 @@
             <h2 class="section-title"><i class="fas fa-users"></i> Social Media & Contact Information</h2>
             <div class="social-media-links">
                 
+                {% set contact_fields = [
+                    record.mobile_number, record.x_handle, record.facebook_handle, 
+                    record.instagram_handle, record.tiktok_handle, record.snapchat_handle, 
+                    record.linkedin_url, record.email_address
+                ] %}
+                {% set has_contact_info = contact_fields | select | list | length > 0 %}
+
                 {% if record.mobile_number %}
                     <span title="Mobile Number: {{ record.mobile_number }}"><i class="fas fa-phone"></i> {{ record.mobile_number }}</span>
                 {% endif %}
                 
                 {% if record.x_handle %}
                     {% set clean_x_handle = record.x_handle.lstrip('@') %}
-                    <a href="https://x.com/{{ clean_x_handle }}" target="_blank" title="X (Twitter) Handle: @{{ clean_x_handle }}"><i class="fab fa-x-twitter"></i> @{{ clean_x_handle }}</a>
+                    <a href="<https://x.com/{{ clean_x_handle }}>" target="_blank" title="X (Twitter) Handle: @{{ clean_x_handle }}"><i class="fab fa-x-twitter"></i> @{{ clean_x_handle }}</a>
                 {% endif %}
                 
                 {% if record.facebook_handle %}
@@ -228,163 +336,236 @@
                 {% endif %}
                 
                 {% if record.instagram_handle %}
-                    {% set clean_instagram_handle = record.instagram_handle.lstrip('@') %}
-                    <a href="https://instagram.com/{{ clean_instagram_handle }}" target="_blank" title="Instagram Handle: @{{ clean_instagram_handle }}"><i class="fab fa-instagram"></i> @{{ clean_instagram_handle }}</a>
+                    {% set clean_insta_handle = record.instagram_handle.lstrip('@') %}
+                    <a href="<https://instagram.com/{{ clean_insta_handle }}>" target="_blank" title="Instagram Handle: @{{ clean_insta_handle }}"><i class="fab fa-instagram"></i> @{{ clean_insta_handle }}</a>
                 {% endif %}
-                
+
                 {% if record.tiktok_handle %}
                     {% set clean_tiktok_handle = record.tiktok_handle.lstrip('@') %}
-                    <a href="https://tiktok.com/@{{ clean_tiktok_handle }}" target="_blank" title="TikTok Handle: @{{ clean_tiktok_handle }}"><i class="fab fa-tiktok"></i> @{{ clean_tiktok_handle }}</a>
+                    <a href="<https://tiktok.com/@{{ clean_tiktok_handle }}>" target="_blank" title="TikTok Handle: @{{ clean_tiktok_handle }}"><i class="fab fa-tiktok"></i> @{{ clean_tiktok_handle }}</a>
+                {% endif %}
+
+                {% if record.snapchat_handle %}
+                    <span title="Snapchat Handle"><i class="fab fa-snapchat"></i> {{ record.snapchat_handle }}</span>
                 {% endif %}
                 
-                {% if record.snapchat_handle %}
-                    <span title="Snapchat Handle: {{ record.snapchat_handle }}"><i class="fab fa-snapchat-ghost"></i> {{ record.snapchat_handle }}</span>
+                {% if record.linkedin_url %}
+                    {% set linkedin_url = record.linkedin_url if record.linkedin_url.startswith('http') else 'https://linkedin.com/in/' + record.linkedin_url %}
+                    <a href="{{ linkedin_url }}" target="_blank" title="LinkedIn Profile"><i class="fab fa-linkedin-in"></i> LinkedIn</a>
+                {% endif %}
+                
+                {% if record.email_address %}
+                    <a href="<mailto:{{ record.email_address }}>" title="Email Address"><i class="fas fa-envelope"></i> {{ record.email_address }}</a>
                 {% endif %}
 
-                {% if not record.mobile_number and not record.x_handle and not record.facebook_handle and not record.instagram_handle and not record.tiktok_handle and not record.snapchat_handle %}
-                    <p class="secondary-text">No social media or contact handles were provided for this record.</p>
+                {% if not has_contact_info %}
+                    <span><i class="fas fa-ban"></i> No public contact info listed.</span>
                 {% endif %}
+
             </div>
-
-            <h2 class="section-title"><i class="fas fa-gavel"></i> False Accusation Case Description</h2>
-            <p>{{ record.description_text | replace('\n', '<br>') | safe }}</p>
-
-            <h2 class="section-title"><i class="fas fa-folder-open"></i> Supporting Evidence ({{ record.get_evidence_files() | length }})</h2>
-            {% if record.get_evidence_files() %}
-                <div class="evidence-gallery">
-                    {% for filename in record.get_evidence_files() %}
-                        {% set file_url = url_for('static', filename='uploads/' + filename) %}
-                        {% set extension = filename.split('.')[-1] | lower %}
-                        
-                        <div class="evidence-item">
-                            <a href="#" class="clickable-media-link" data-url="{{ file_url }}" data-type="{{ extension }}" data-filename="{{ filename }}">
-                                {% if extension in ['jpg', 'jpeg', 'png', 'gif'] %}
-                                    <img src="{{ file_url }}" alt="Evidence Image" class="clickable-media">
-                                {% elif extension in ['mp4', 'mov', 'avi', 'webm'] %}
-                                    <div class="file-icon"><i class="fas fa-video"></i><small>Click to Play</small></div>
-                                {% elif extension in ['mp3', 'wav', 'ogg'] %}
-                                    <div class="file-icon"><i class="fas fa-file-audio"></i><small>Audio File</small></div>
-                                {% elif extension == 'pdf' %}
-                                    <div class="file-icon"><i class="fas fa-file-pdf"></i><small>PDF Document</small></div>
-                                {% else %}
-                                    <div class="file-icon"><i class="fas fa-file"></i><small>Other File</small></div>
-                                {% endif %}
-                                <div class="evidence-caption">{{ filename }}</div>
-                            </a>
-                        </div>
-                    {% endfor %}
+            
+            <h2 class="section-title"><i class="fas fa-gavel"></i> Case & Accusation Details</h2>
+            
+            <div class="case-info-grid">
+                <div class="case-info-item">
+                    <strong>Current Case Status</strong>
+                    <p>{{ record.status or 'N/A' }}</p>
                 </div>
-            {% else %}
-                <p class="secondary-text">No supporting evidence files were uploaded for this record.</p>
-            {% endif %}
-
-        </div>
-    </div>
-
-    <div id="fullScreenModal" class="modal">
-        <span class="modal-close">&times;</span>
-        <div id="modalContentContainer">
+                <div class="case-info-item">
+                    <strong>Location of Incident</strong>
+                    <p><i class="fas fa-map-marker-alt"></i> {{ record.location_of_incident or 'Undisclosed' }}</p>
+                </div>
+                <div class="case-info-item">
+                    <strong>Date of Incident</strong>
+                    <p><i class="fas fa-calendar-alt"></i> {{ record.date_of_incident or 'N/A' }}</p>
+                </div>
             </div>
+
+            <h2 class="section-title"><i class="fas fa-file-alt"></i> Accusation Summary</h2>
+            <div class="accusation-summary">
+                {% if record.description_text %}
+                    {{ record.description_text }}
+                {% else %}
+                    <p class="text-secondary">No detailed summary provided.</p>
+                {% endif %}
+            </div>
+
+            <h2 class="section-title"><i class="fas fa-camera"></i> Supporting Evidence</h2>
+
+<div class="evidence-gallery">
+    {# --- EVIDENCE DISPLAY LOGIC --- #}
+    {% set evidence_string_data = evidence_string | default('') %}
+    {# Split by semicolon (;), trim whitespace from each item, and filter out empty entries #}
+    {% set evidence_entries = evidence_string_data.split(';') | map('trim') | reject('==', '') | list %}
+    
+    {% if evidence_entries %}
+        {% for filename in evidence_entries %}
+            {% set file_url = url_for('static', filename='uploads/' + filename) %}
+            {% set filename_parts = filename.lower().split('.') %}
+            {% set file_extension = filename_parts[-1] if filename_parts|length > 1 else '' %}
+            
+            <div class="evidence-item clickable-media" 
+                 data-fileurl="{{ file_url }}" 
+                 data-caption="Evidence File" 
+                 data-filename="{{ filename }}">
+                
+                <div class="media-preview-container">
+                    {# ... (your media type detection logic for images/videos/pdfs remains the same) ... #}
+                    {% if file_extension in ['jpg', 'jpeg', 'png', 'gif'] %}
+                        <img src="{{ file_url }}" alt="Image Evidence" onerror="this.onerror=null; this.src='{{ url_for('static', filename='images/placeholder_broken.png') }}';">
+                    {% elif file_extension in ['mp4', 'webm', 'ogg'] %}
+                        <video controls muted>
+                            <source src="{{ file_url }}" type="video/{{ file_extension }}">
+                            Your browser does not support the video tag.
+                        </video>
+                    {% elif file_extension == 'pdf' %}
+                        <div class="file-icon"><i class="far fa-file-pdf"></i><small>{{ filename }}</small></div>
+                    {% else %}
+                        <div class="file-icon"><i class="far fa-file"></i><small>{{ filename }}</small></div>
+                    {% endif %}
+                </div>
+
+                <div class="evidence-caption">{{ filename }}</div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p class="text-secondary">No supporting evidence files have been uploaded for this record.</p>
+    {% endif %}
+    {# --- END EVIDENCE DISPLAY LOGIC --- #}
+</div>
+    
+    <div id="mediaModal" class="modal" onclick="closeModal(event)">
+        <span class="modal-close" title="Close Modal">&times;</span>
+        <div id="modalContentContainer">
+        </div>
         <div id="modalCaption" class="modal-caption"></div>
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const modal = document.getElementById("fullScreenModal");
-            const modalContentContainer = document.getElementById("modalContentContainer");
-            const modalCaption = document.getElementById("modalCaption");
-            const closeBtn = document.getElementsByClassName("modal-close")[0];
-            
-            // Function to open the modal
-            function openModal(url, type, filename) {
-                modalContentContainer.innerHTML = ''; // Clear previous content
-                modalCaption.textContent = ''; // Clear previous caption
+        // Utility function to get Font Awesome icon based on file extension
+        function getFileIcon(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            switch (ext) {
+                case 'pdf': return 'far fa-file-pdf';
+                case 'doc':
+                case 'docx': return 'far fa-file-word';
+                case 'xls':
+                case 'xlsx': return 'far fa-file-excel';
+                case 'ppt':
+                case 'pptx': return 'far fa-file-powerpoint';
+                case 'zip':
+                case 'rar': return 'far fa-file-archive';
+                case 'txt': return 'far fa-file-alt';
+                default: return 'far fa-file';
+            }
+        }
 
-                let mediaElement;
-                
-                // Handle different media types
-                if (['jpg', 'jpeg', 'png', 'gif'].includes(type)) {
-                    mediaElement = document.createElement('img');
-                    mediaElement.src = url;
-                    mediaElement.className = 'modal-content';
-                } else if (['mp4', 'mov', 'avi', 'webm'].includes(type)) {
-                    mediaElement = document.createElement('video');
-                    mediaElement.src = url;
-                    mediaElement.className = 'modal-content';
-                    mediaElement.controls = true;
-                    mediaElement.autoplay = false; // Prevent unwanted autoplay
-                } else if (['mp3', 'wav', 'ogg'].includes(type)) {
-                    mediaElement = document.createElement('audio');
-                    mediaElement.src = url;
-                    mediaElement.controls = true;
-                    mediaElement.autoplay = true;
-                    mediaElement.style.maxWidth = '80%';
-                    mediaElement.style.marginTop = '200px'; // Center audio controls
-                } else if (type === 'pdf') {
-                    // Embed PDF in an iframe for viewing
-                    mediaElement = document.createElement('iframe');
-                    mediaElement.src = url;
-                    mediaElement.className = 'modal-content-pdf';
-                } else {
-                    // For unsupported files, provide a link and generic display
-                    modalCaption.innerHTML = `<p style="color: white; margin-top: 100px;">File Type: ${type.toUpperCase()}. Click below to download/view externally.</p><a href="${url}" target="_blank" class="button-link primary-button" style="display: block; width: 200px; margin: 20px auto;">Download ${filename}</a>`;
-                    modal.style.display = "block";
-                    return;
-                }
-                
-                modalContentContainer.appendChild(mediaElement);
-                modalCaption.textContent = filename;
-                modal.style.display = "block";
+        // Function to open the modal
+        function showModal(fileUrl, caption, filename) {
+            const modal = document.getElementById('mediaModal');
+            const contentContainer = document.getElementById('modalContentContainer');
+            const captionElement = document.getElementById('modalCaption');
+            
+            // Clear previous content
+            contentContainer.innerHTML = '';
+
+            const ext = filename.split('.').pop().toLowerCase();
+            let mediaElement;
+
+            if (['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext)) {
+                mediaElement = document.createElement('img');
+                mediaElement.src = fileUrl;
+                mediaElement.alt = caption;
+                mediaElement.classList.add('modal-content');
+            } else if (['mp4', 'webm', 'ogg'].includes(ext)) {
+                mediaElement = document.createElement('video');
+                mediaElement.src = fileUrl;
+                mediaElement.controls = true;
+                mediaElement.classList.add('modal-content');
+            } else if (ext === 'pdf') {
+                // Use an iframe for PDF viewing
+                mediaElement = document.createElement('iframe');
+                mediaElement.src = fileUrl;
+                mediaElement.classList.add('modal-content-pdf');
+                mediaElement.setAttribute('frameborder', '0');
+            } else {
+                // For other files, show a warning and a download link
+                const iconClass = getFileIcon(filename);
+                mediaElement = document.createElement('div');
+                mediaElement.classList.add('modal-content');
+                mediaElement.style.backgroundColor = 'var(--background-dark)';
+                mediaElement.style.color = 'var(--text-color-primary)';
+                mediaElement.style.padding = '50px';
+                mediaElement.style.borderRadius = '12px';
+                mediaElement.style.maxWidth = '500px';
+
+                mediaElement.innerHTML = `
+                    <div style="font-size: 5em; margin-bottom: 20px;"><i class="${iconClass}"></i></div>
+                    <p>File type not directly previewable: <strong>.${ext.toUpperCase()}</strong></p>
+                    <a href="${fileUrl}" download="${filename}" class="button-link primary-link" style="margin-top: 15px; display: inline-block;">
+                        <i class="fas fa-download"></i> Download File: ${filename}
+                    </a>
+                `;
             }
 
-            // Event listener for all clickable media links (pictures and evidence)
-            document.querySelectorAll('.clickable-media-link, .accuser-photo').forEach(item => {
-                item.addEventListener('click', function(e) {
-                    e.preventDefault(); 
-                    
-                    let url, type, filename;
+            contentContainer.appendChild(mediaElement);
+            captionElement.textContent = caption + (ext !== 'pdf' ? ` (${filename})` : '');
+            modal.style.display = 'block';
+        }
 
-                    if (this.tagName === 'A') {
-                        // Evidence item (A tag wrapped around the media)
-                        url = this.dataset.url;
-                        type = this.dataset.type;
-                        filename = this.dataset.filename;
-                    } else if (this.id === 'accuserMainImage') {
-                        // Accuser image (direct IMG tag)
-                        url = this.src;
-                        // Extract type from src (simple heuristic)
-                        type = url.split('.').pop().split('?')[0]; 
-                        filename = 'Accuser Profile Picture';
+        // Function to close the modal
+        function closeModal(event) {
+            const modal = document.getElementById('mediaModal');
+            // Close only if the close button or the dark overlay is clicked
+            if (event.target === modal || event.target.classList.contains('modal-close')) {
+                const videoElement = document.querySelector('#modalContentContainer video');
+                if (videoElement) {
+                    videoElement.pause(); // Pause video before closing
+                }
+                modal.style.display = 'none';
+            }
+        }
+        
+        // Add event listeners to all clickable media elements
+        document.addEventListener('DOMContentLoaded', () => {
+            const mediaItems = document.querySelectorAll('.clickable-media');
+            mediaItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    // Prevent propagation if clicking on controls inside a video element
+                    if (e.target.tagName === 'VIDEO' || e.target.closest('video')) {
+                        return;
                     }
+
+                    // Check if the clicked element is the accuser photo (identified by its ID)
+                    const isAccuserPhoto = this.id === 'accuserMainImage';
+
+                    // Determine file URL, caption, and filename
+                    let fileUrl, caption, filename;
                     
-                    if (url && type) {
-                        openModal(url, type, filename);
+                    if (isAccuserPhoto) {
+                        // For the main photo, use the src and data attributes
+                        fileUrl = this.src; 
+                        caption = this.dataset.caption;
+                        filename = this.dataset.filename;
+                    } else {
+                        // For evidence items, use the data attributes from the item itself
+                        // We use `this.dataset` because the listener is attached to the parent .evidence-item
+                        fileUrl = this.dataset.fileurl;
+                        caption = this.dataset.caption;
+                        filename = this.dataset.filename;
+                    }
+
+                    // Simple check to ensure we are not clicking a placeholder image that wasn't successfully loaded
+                    if (fileUrl && !fileUrl.includes('placeholder') && filename) {
+                        showModal(fileUrl, caption, filename);
                     }
                 });
             });
 
-            // Close the modal when the 'X' is clicked
-            closeBtn.onclick = function() {
-                modal.style.display = "none";
-                const video = modalContentContainer.querySelector('video');
-                const audio = modalContentContainer.querySelector('audio');
-
-                // Stop media playback when closing
-                if (video) video.pause(); 
-                if (audio) audio.pause();
-            }
-
-            // Close the modal when clicking outside of the content
-            window.onclick = function(event) {
-                if (event.target == modal) {
-                    modal.style.display = "none";
-                    const video = modalContentContainer.querySelector('video');
-                    const audio = modalContentContainer.querySelector('audio');
-                    if (video) video.pause();
-                    if (audio) audio.pause();
-                }
-            }
+            // Handle clicking the dedicated close button on the modal
+            document.querySelector('.modal-close').addEventListener('click', closeModal);
         });
+
     </script>
 </body>
 </html>
